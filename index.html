@@ -12,6 +12,15 @@
   #sig{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
     width:clamp(170px,20vw,300px);pointer-events:none;z-index:5;
     filter:drop-shadow(0 0 4px #ff5aa8) drop-shadow(0 0 12px #ff3d96aa);animation:pulse 3.2s ease-in-out infinite}
+  #gate{position:fixed;inset:0;z-index:10;background:#040203;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer;transition:opacity .9s ease;overflow:hidden}
+  #gate.out{opacity:0;pointer-events:none}
+  #gate .t{width:clamp(200px,46vw,380px);filter:drop-shadow(0 0 5px #ff5aa8) drop-shadow(0 0 16px #ff3d96aa);animation:gp 1.8s ease-in-out infinite}
+  #gate .t svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+  #gate .s{font:500 13px ui-monospace,Menlo,Consolas,monospace;color:#f3c4da;opacity:.6;letter-spacing:.18em}
+  #gate .tw{position:absolute;color:#ffd2e8;font-style:normal;opacity:0;animation:tw 3s ease-in-out infinite;text-shadow:0 0 8px #ff5aa8;pointer-events:none}
+  @keyframes gp{50%{transform:scale(1.05);filter:drop-shadow(0 0 8px #ff7dbb) drop-shadow(0 0 26px #ff3d96)}}
+  @keyframes tw{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.9;transform:scale(1)}}
+  #sig{z-index:11}
   #sig svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
   @keyframes pulse{50%{filter:drop-shadow(0 0 6px #ff7dbb) drop-shadow(0 0 20px #ff3d96)}}
   #replay{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
@@ -24,8 +33,9 @@
 <body>
 <canvas id="c"></canvas>
 <div id="sig" role="img" aria-label="Love You ~Medo"></div>
-<button id="replay" aria-label="Replay">&#8635; replay</button>
-<button id="music" aria-label="Music" hidden>&#9835; tap for music</button>
+<div id="gate" role="button" tabindex="0" aria-label="Tap to open"><div class="t"></div><div class="s">turn your sound on &#9835;</div></div>
+<button id="replay" aria-label="Replay" hidden>&#8635; replay</button>
+<button id="music" aria-label="Music" hidden>&#9835; music on</button>
 <audio id="song" src="her.mp3" loop preload="auto"></audio>
 <script>
 (()=>{
@@ -429,14 +439,11 @@ cv.addEventListener('pointerdown',e=>{
   const x=e.clientX*dpr,y=e.clientY*dpr;
   for(let i=0;i<28;i++){const a=Math.random()*6.283,v=(80+Math.random()*260)*dpr;burst.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60*dpr,l:0.8+Math.random()*0.8,s:(3+Math.random()*6)*dpr,pink:Math.random()<0.6})}
 });
-{const au=document.getElementById('song'),mb=document.getElementById('music');let on=false;
-  const set=v=>{on=v;mb.innerHTML=v?'&#9835; music on':'&#9835; tap for music'};
-  const start=()=>{if(on)return;au.volume=0;au.play().then(()=>{set(true);let v=0;const f=setInterval(()=>{v=Math.min(0.8,v+0.04);au.volume=v;if(v>=0.8)clearInterval(f)},120)}).catch(()=>{})};
-  au.addEventListener('canplay',()=>{mb.hidden=false;start()},{once:true});
-  addEventListener('pointerdown',start);addEventListener('keydown',start);
-  mb.onclick=e=>{e.stopPropagation();if(on){au.pause();set(false)}else start()};
-  au.addEventListener('pause',()=>set(false));}
-{
+const au=document.getElementById('song'),mb=document.getElementById('music');let on=false;
+const setM=v=>{on=v;mb.innerHTML=v?'&#9835; music on':'&#9835; music off'};
+const playM=()=>{if(on)return;au.volume=0;au.play().then(()=>{setM(true);let v=0;const f=setInterval(()=>{v=Math.min(0.8,v+0.04);au.volume=v;if(v>=0.8)clearInterval(f)},100)}).catch(()=>{})};
+mb.onclick=e=>{e.stopPropagation();if(on){au.pause();setM(false)}else playM()};
+au.addEventListener('pause',()=>setM(false));
 const G={
 L:[".##.....","###.....","###.....","###.....","###.....","###.....","########",".######."],
 O:[".######.","########","###..###","###..###","###..###","###..###","########",".######."],
@@ -446,6 +453,11 @@ Y:["###..###","###..###","###..###","########",".######.","..####..","..####..",
 U:["###..###","###..###","###..###","###..###","###..###","###..###","########",".######."],
 M:["###....###","####..####","##########","###.##.###","###....###","###....###","###....###","###....###"],
 D:["######..","#######.","###.####","###..###","###..###","###.####","#######.","######.."],
+T:[".######.","########","..####..","..####..","..####..","..####..","..####..","..####.."],
+A:[".######.","########","###..###","###..###","########","########","###..###","###..###"],
+P:["#######.","########","###..###","###..###","########","#######.","###.....","###....."],
+N:["###..###","####.###","########","########","###.####","###..###","###..###","###..###"],
+"♥":[".##...##.","####.####","#########","#########",".#######.","..#####..","...###...","....#...."],
 "~":["........","........",".###...#","########","#...###.","........","........","........"]};
 const line=(txt,ox,oy)=>{let x=ox,b='',w='';
   for(const ch of txt){if(ch===' '){x+=4;continue}const g=G[ch];
@@ -454,18 +466,30 @@ const line=(txt,ox,oy)=>{let x=ox,b='',w='';
     if(r&&r[c]==='#')w+=`<rect x="${x+c}" y="${oy+r0+1}" width="1" height="1"/>`;
     x+=g[0].length+1}
   return{b,w,x:x-1-ox}};
-const w1=line('LOVE YOU',0,0).x,w2=line('~MEDO',0,0).x,Wd=Math.max(w1,w2);
-const l1=line('LOVE YOU',Wd-w1,0),l2=line('~MEDO',Wd-w2,11);
-const body=l1.b+l2.b;
-document.getElementById('sig').innerHTML=`<svg viewBox="-0.5 -0.5 ${Wd+1} 21" aria-hidden="true">
-<g fill="#6e0c3f" transform="translate(0.6 0.9)">${body}</g>
-<g fill="#ff6fb3">${body}</g>
-<g fill="#ffd3e8" opacity=".55" transform="translate(0 -0.0)" clip-path="none">${''}</g>
-<g fill="#fff">${l1.w+l2.w}</g></svg>`;
+function pixSVG(lines,align){
+  const ws=lines.map(t=>line(t,0,0).x),Wd=Math.max(...ws);let b='',w='';
+  lines.forEach((t,i)=>{const off=align==='r'?Wd-ws[i]:Math.round((Wd-ws[i])/2),l=line(t,off,i*11);b+=l.b;w+=l.w});
+  return `<svg viewBox="-0.5 -0.5 ${Wd+1} ${lines.length*11+1}" aria-hidden="true"><g fill="#6e0c3f" transform="translate(0.6 0.9)">${b}</g><g fill="#ff6fb3">${b}</g><g fill="#fff">${w}</g></svg>`}
+document.getElementById('sig').innerHTML=pixSVG(['LOVE YOU','~MEDO'],'r');
+const gate=document.getElementById('gate');
+gate.querySelector('.t').innerHTML=pixSVG(['TAP TO','OPEN ♥'],'c');
+for(let i=0;i<22;i++){const sp=document.createElement('i');sp.className='tw';sp.textContent='✦';
+  sp.style.cssText=`left:${(Math.random()*96+2).toFixed(1)}%;top:${(Math.random()*92+3).toFixed(1)}%;font-size:${(8+Math.random()*12)|0}px;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2+Math.random()*2.5).toFixed(2)}s`;gate.appendChild(sp)}
+const reset=()=>{start=performance.now();prevT=0;petals=[];burst=[];heads.forEach(h=>h.popped=false);popI=false};
+let opened=false;
+function openGift(){
+  if(opened)return;opened=true;
+  playM();mb.hidden=false;
+  gate.classList.add('out');setTimeout(()=>gate.remove(),1000);
+  document.getElementById('replay').hidden=false;
+  reset();requestAnimationFrame(frame);
 }
-document.getElementById('replay').onclick=()=>{start=performance.now();prevT=0;petals=[];heads.forEach(h=>h.popped=false);popI=false};
+gate.addEventListener('click',openGift);
+addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openGift()});
+document.getElementById('replay').onclick=reset;
 resize();
-if(!window.__noLoop)requestAnimationFrame(frame);
+ctx.fillStyle='#040203';ctx.fillRect(0,0,W,H);
+if(window.__noLoop)window.__open=()=>{opened=true;gate.remove()};
 })();
 </script>
 </body>
