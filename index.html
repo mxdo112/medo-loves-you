@@ -12,7 +12,6 @@
   #sig{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
     width:clamp(170px,20vw,300px);pointer-events:none;z-index:5;
     filter:drop-shadow(0 0 4px #ff5aa8) drop-shadow(0 0 12px #ff3d96aa);animation:pulse 3.2s ease-in-out infinite}
-  #hud{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:5;pointer-events:none;font:500 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#f3c4da;opacity:.75;letter-spacing:.04em}
   #sig svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
   @keyframes pulse{50%{filter:drop-shadow(0 0 6px #ff7dbb) drop-shadow(0 0 20px #ff3d96)}}
   #replay{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
@@ -24,7 +23,6 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud">medo.loves.you<br><span id="hb">bloom 0%</span> &nbsp;<span id="hg">glow 0%</span></div>
 <div id="sig" role="img" aria-label="Love You ~Medo"></div>
 <button id="replay" aria-label="Replay">&#8635; replay</button>
 <button id="music" aria-label="Music" hidden>&#9835; tap for music</button>
@@ -313,7 +311,7 @@ function smoke(t){
   }
   nzx.putImageData(nzi,0,0);
   const T0=ctxS.getTransform();ctxS.setTransform(1,0,0,1,0,0);
-  ctxS.globalCompositeOperation='lighter';ctxS.globalAlpha=0.55*fade;ctxS.imageSmoothingEnabled=true;
+  ctxS.globalCompositeOperation='lighter';ctxS.globalAlpha=0.22*fade;ctxS.imageSmoothingEnabled=true;
   ctxS.drawImage(nz,0,0,scene.width,scene.height);
   ctxS.globalAlpha=1;ctxS.globalCompositeOperation='source-over';ctxS.setTransform(T0);
 }
@@ -344,7 +342,7 @@ function asciify(t){
   const NR=RAMP.length-1,tick=Math.floor(t*7);
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
     const i=y*cols+x,j=i*4,l=L[i];
-    if(l<0.04){d[j+3]=0;continue}
+    if(l<0.06){d[j+3]=0;continue}
     const e=(x<cols-1?Math.abs(l-L[i+1]):0)+(y<rows-1?Math.abs(l-L[i+cols]):0)+(x>0?Math.abs(l-L[i-1]):0);
     const eb=l>0.1?Math.min(1,e*2.0):0;
     const wv=0.5+0.5*Math.sin(x*0.05-y*0.08+t*1.4),sh=1+0.22*Math.pow(wv,10);
@@ -408,7 +406,6 @@ function drawSparks(t,dt){
 }
 
 /* ---------- loop ---------- */
-let hudT=-1;const hb=document.getElementById('hb'),hg=document.getElementById('hg');
 let start=performance.now(),last=0,prevT=0;
 function frame(now){
   requestAnimationFrame(frame);
@@ -423,7 +420,6 @@ function frame(now){
   ctx.globalAlpha=0.22;ctx.drawImage(g1,0,0,g1.width*3*cw,g1.height*3*chh);
   ctx.globalAlpha=1;ctx.drawImage(col,0,0);
   drawSparks(t,dt);
-  if(((now/250)|0)!==hudT){hudT=(now/250)|0;const bl=Math.round(100*clamp((t-3.6)/6)),gl=Math.round(62+14*Math.sin(t*0.9)*clamp(t/4));hb.textContent='bloom '+bl+'%';hg.textContent='glow '+gl+'%'}
 }
 window.__render=(t)=>{drawScene(t,0.03);asciify(t);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   g2x.clearRect(0,0,g2.width,g2.height);g2x.drawImage(grid,0,0,g2.width,g2.height);g1x.clearRect(0,0,g1.width,g1.height);g1x.drawImage(grid,0,0,g1.width,g1.height);
