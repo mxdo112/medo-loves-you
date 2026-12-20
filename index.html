@@ -4,18 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>For You</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <meta name="claude:search" content="An animated bouquet of white hydrangeas and pink lilies that grows and blooms on a black screen, drawn out of glowing text characters like ASCII art. Pink smoke drifts behind it, sparkles twinkle, and tapping sends out a burst of stars. The bouquet slowly turns in 3D, and a short handwritten love note sits in the corner.">
 <style>@media (prefers-reduced-motion:reduce){#sig{animation:none}}</style>
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
-  #sig{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
-    font:400 clamp(30px,4.4vw,48px)/1.1 "Great Vibes","Snell Roundhand","Brush Script MT",cursive;color:#ffe3f0;
-    letter-spacing:.01em;text-shadow:0 0 6px #ff5aa8,0 0 16px #ff3d96,0 0 30px #ff3d9688;
-    pointer-events:none;z-index:5;animation:pulse 3.2s ease-in-out infinite}
-  @keyframes pulse{50%{text-shadow:0 0 8px #ff7dbb,0 0 22px #ff3d96,0 0 42px #ff3d96aa}}
+  #sig{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
+    width:clamp(170px,20vw,300px);pointer-events:none;z-index:5;
+    filter:drop-shadow(0 0 4px #ff5aa8) drop-shadow(0 0 12px #ff3d96aa);animation:pulse 3.2s ease-in-out infinite}
+  #sig svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
+  @keyframes pulse{50%{filter:drop-shadow(0 0 6px #ff7dbb) drop-shadow(0 0 20px #ff3d96)}}
   #replay{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
     z-index:5;background:none;border:1px solid #ff8cc455;color:#ffc2df;border-radius:999px;
     font:500 13px ui-monospace,Menlo,Consolas,monospace;padding:7px 12px;cursor:pointer;opacity:.55}
@@ -25,7 +23,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="sig">Love You ~Medo</div>
+<div id="sig" role="img" aria-label="Love You ~Medo"></div>
 <button id="replay" aria-label="Replay">&#8635; replay</button>
 <button id="music" aria-label="Music" hidden>&#9835; tap for music</button>
 <audio id="song" src="her.mp3" loop preload="auto"></audio>
@@ -427,6 +425,33 @@ cv.addEventListener('pointerdown',e=>{
   addEventListener('pointerdown',start);addEventListener('keydown',start);
   mb.onclick=e=>{e.stopPropagation();if(on){au.pause();set(false)}else start()};
   au.addEventListener('pause',()=>set(false));}
+{
+const G={
+L:[".##.....","###.....","###.....","###.....","###.....","###.....","########",".######."],
+O:[".######.","########","###..###","###..###","###..###","###..###","########",".######."],
+V:["###..###","###..###","###..###","###..###","###..###",".######.","..####..","...##..."],
+E:[".#######","########","###.....","#######.","#######.","###.....","########",".#######"],
+Y:["###..###","###..###","###..###","########",".######.","..####..","..####..","..####.."],
+U:["###..###","###..###","###..###","###..###","###..###","###..###","########",".######."],
+M:["###....###","####..####","##########","###.##.###","###....###","###....###","###....###","###....###"],
+D:["######..","#######.","###.####","###..###","###..###","###.####","#######.","######.."],
+"~":["........","........",".###...#","########","#...###.","........","........","........"]};
+const line=(txt,ox,oy)=>{let x=ox,b='',w='';
+  for(const ch of txt){if(ch===' '){x+=4;continue}const g=G[ch];
+    g.forEach((row,y)=>{for(let i=0;i<row.length;i++)if(row[i]==='#')b+=`<rect x="${x+i}" y="${oy+y}" width="1.04" height="1.04"/>`});
+    const r0=g.findIndex(r=>r.includes('#')),r=g[r0+1],c=r?r.indexOf('#')+1:-1;
+    if(r&&r[c]==='#')w+=`<rect x="${x+c}" y="${oy+r0+1}" width="1" height="1"/>`;
+    x+=g[0].length+1}
+  return{b,w,x:x-1-ox}};
+const w1=line('LOVE YOU',0,0).x,w2=line('~MEDO',0,0).x,Wd=Math.max(w1,w2);
+const l1=line('LOVE YOU',Wd-w1,0),l2=line('~MEDO',Wd-w2,11);
+const body=l1.b+l2.b;
+document.getElementById('sig').innerHTML=`<svg viewBox="-0.5 -0.5 ${Wd+1} 21" aria-hidden="true">
+<g fill="#6e0c3f" transform="translate(0.6 0.9)">${body}</g>
+<g fill="#ff6fb3">${body}</g>
+<g fill="#ffd3e8" opacity=".55" transform="translate(0 -0.0)" clip-path="none">${''}</g>
+<g fill="#fff">${l1.w+l2.w}</g></svg>`;
+}
 document.getElementById('replay').onclick=()=>{start=performance.now();prevT=0;petals=[];heads.forEach(h=>h.popped=false);popI=false};
 resize();
 if(!window.__noLoop)requestAnimationFrame(frame);
