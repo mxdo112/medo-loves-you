@@ -19,13 +19,16 @@
   #replay{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
     z-index:5;background:none;border:1px solid #ff8cc455;color:#ffc2df;border-radius:999px;
     font:500 13px ui-monospace,Menlo,Consolas,monospace;padding:7px 12px;cursor:pointer;opacity:.55}
-  #replay:hover{opacity:1}
+  #replay:hover,#music:hover{opacity:1}
+  #music{position:fixed;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));z-index:5;background:none;border:1px solid #ff8cc455;color:#ffc2df;border-radius:999px;font:500 13px ui-monospace,Menlo,Consolas,monospace;padding:7px 12px;cursor:pointer;opacity:.7}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="sig">Love You ~Medo</div>
 <button id="replay" aria-label="Replay">&#8635; replay</button>
+<button id="music" aria-label="Music" hidden>&#9835; tap for music</button>
+<audio id="song" src="her.mp3" loop preload="auto"></audio>
 <script>
 (()=>{
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
@@ -417,6 +420,13 @@ cv.addEventListener('pointerdown',e=>{
   const x=e.clientX*dpr,y=e.clientY*dpr;
   for(let i=0;i<28;i++){const a=Math.random()*6.283,v=(80+Math.random()*260)*dpr;burst.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60*dpr,l:0.8+Math.random()*0.8,s:(3+Math.random()*6)*dpr,pink:Math.random()<0.6})}
 });
+{const au=document.getElementById('song'),mb=document.getElementById('music');let on=false;
+  const set=v=>{on=v;mb.innerHTML=v?'&#9835; music on':'&#9835; tap for music'};
+  const start=()=>{if(on)return;au.volume=0;au.play().then(()=>{set(true);let v=0;const f=setInterval(()=>{v=Math.min(0.8,v+0.04);au.volume=v;if(v>=0.8)clearInterval(f)},120)}).catch(()=>{})};
+  au.addEventListener('canplay',()=>{mb.hidden=false;start()},{once:true});
+  addEventListener('pointerdown',start);addEventListener('keydown',start);
+  mb.onclick=e=>{e.stopPropagation();if(on){au.pause();set(false)}else start()};
+  au.addEventListener('pause',()=>set(false));}
 document.getElementById('replay').onclick=()=>{start=performance.now();prevT=0;petals=[];heads.forEach(h=>h.popped=false);popI=false};
 resize();
 if(!window.__noLoop)requestAnimationFrame(frame);
